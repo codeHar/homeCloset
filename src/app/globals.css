@@ -1,0 +1,172 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Quicksand:wght@300;400;500&display=swap");
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Base */
+    --background: 210 20% 98%; /* App/page background */
+    --foreground: 222 30% 12%; /* Main text (headings, paragraphs) */
+
+    /* Primary (main actions) */
+    --primary: 220 85% 55%; /* CTA buttons: Add to Cart, Buy Now */
+    --primary-foreground: 0 0% 100%; /* Text inside primary buttons */
+
+    /* Secondary (less emphasis actions) */
+    --secondary: 210 30% 94%; /* Filters, secondary buttons */
+    --secondary-foreground: 222 25% 20%; /* Text inside secondary UI */
+
+    /* Muted (subtle UI) */
+    --muted: 210 25% 92%; /* Soft backgrounds, disabled areas */
+    --muted-foreground: 215 15% 45%; /* Captions, helper text */
+
+    /* Accent (attention grabbing) */
+    --accent: 262 90% 65%; /* Badges, discounts, highlights */
+    --accent-foreground: 0 0% 100%; /* Text inside badges */
+
+    /* Card (containers) */
+    --card: 0 0% 100%; /* Product cards, panels */
+    --card-foreground: 222 30% 12%; /* Text inside cards */
+
+    /* Input (forms) */
+    --input: 210 25% 96%; /* Input background */
+    --input-border: 214 25% 85%; /* Input border */
+    --input-foreground: 222 30% 12%; /* Input text */
+    --input-placeholder: 215 12% 55%; /* Placeholder text */
+
+    /* Border */
+    --border: 214 25% 88%; /* Dividers, card borders */
+
+    /* Navbar */
+    --navbar: 0 0% 100%; /* Header/navbar background */
+    --navbar-foreground: 222 30% 12%; /* Navbar text/logo */
+
+    /* States (feedback) */
+    --success: 142 65% 45%; /* Order success, confirmations */
+    --warning: 38 95% 55%; /* Low stock, warnings */
+    --error: 0 75% 55%; /* Errors, failed actions */
+
+    /* Focus ring */
+    --ring: 220 85% 55%; /* Focus outline for accessibility */
+
+    /* Shadow */
+    --shadow: 220 10% 20%; /* Card shadows */
+  }
+
+  .dark {
+    /* Base */
+    --background: 240 23% 12%; /* Main dark background (#22223b vibe) */
+    --foreground: 210 40% 98%; /* Main readable text */
+
+    /* Primary */
+    --primary: 240 23% 18%; /* CTA buttons in dark mode */
+    --primary-foreground: 210 40% 98%;
+
+    /* Secondary */
+    --secondary: 240 15% 20%; /* Secondary surfaces */
+    --secondary-foreground: 210 40% 90%;
+
+    /* Muted */
+    --muted: 240 15% 20%; /* Subtle background blocks */
+    --muted-foreground: 215 20% 65%; /* Secondary text */
+
+    /* Accent */
+    --accent: 262 83% 65%; /* Highlights, badges */
+    --accent-foreground: 0 0% 100%;
+
+    /* Card */
+    --card: 240 20% 16%; /* Cards, modals */
+    --card-foreground: 210 40% 98%;
+
+    /* Input */
+    --input: 240 15% 20%;
+    --input-border: 240 15% 30%;
+    --input-foreground: 210 40% 98%;
+    --input-placeholder: 215 20% 65%;
+
+    /* Border */
+    --border: 240 15% 30%;
+
+    /* Navbar */
+    --navbar: 240 23% 14%;
+    --navbar-foreground: 210 40% 98%;
+
+    /* States */
+    --success: 142 70% 45%;
+    --warning: 38 92% 55%;
+    --error: 0 72% 55%;
+
+    /* Focus */
+    --ring: 262 83% 65%;
+
+    /* Shadow */
+    --shadow: 0 0% 0%;
+  }
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-input: hsl(var(--input));
+  --color-input-border: hsl(var(--input-border));
+  --color-input-foreground: hsl(var(--input-foreground));
+  --color-input-placeholder: hsl(var(--input-placeholder));
+
+  --color-border: hsl(var(--border));
+
+  --color-navbar: hsl(var(--navbar));
+  --color-navbar-foreground: hsl(var(--navbar-foreground));
+
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-error: hsl(var(--error));
+
+  --color-ring: hsl(var(--ring));
+
+  --shadow-color: hsl(var(--shadow));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  @apply text-foreground;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Playfair Display", serif;
+}
+body,
+button,
+input {
+  font-family: "Quicksand", sans-serif;
+}
+
+/* Default input styling */
+input {
+  @apply border border-border p-1.5 rounded-sm bg-input text-input-foreground placeholder:text-input-placeholder;
+}
