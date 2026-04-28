@@ -10,7 +10,7 @@ const ThemeToggler = () => {
     setTheme(theme === "dark" ? "light" : "dark");
   };
 
-  return <VscColorMode onClick={toggleTheme} />;
+  return <VscColorMode size={25} onClick={toggleTheme} />;
 };
 
 export default ThemeToggler;

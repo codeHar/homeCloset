@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String    // Hashed password
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  clothes       Clothing[]
+  combinations  Combination[]
+  favorites     Favorite[]
+  
+  @@map("users")
+}
+
+model Clothing {
+  id          String      @id @default(cuid())
+  name        String
+  category    Category
+  tags        String[]
+  imageUrl    String
+  isFavorite  Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  userId      String      @map("user_id")
+  
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([category])
+  @@map("clothes")
+}
+
+enum Category {
+  TOP
+  BOTTOM
+  DRESS
+  SHOES
+  OUTERWEAR
+  ACCESSORY
+  BAG
+  HAT
+  SCARF
+  JEWELRY
+  OTHER
+}
+
+model Combination {
+  id          String    @id @default(cuid())
+  rating      Int       
+  notes       String?  
+  createdAt   DateTime  @default(now())
+  
+  topId       String?   @map("top_id")
+  bottomId    String?   @map("bottom_id")
+  dressId     String?   @map("dress_id")
+  shoesId     String?   @map("shoes_id")
+  outerwearId String?   @map("outerwear_id")
+  accessoryId String?   @map("accessory_id")
+  userId      String    @map("user_id")
+  
+  // Relationships
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  favorites   Favorite[]
+  
+  @@unique([topId, bottomId, dressId, shoesId, outerwearId, accessoryId, userId])
+  @@index([userId])
+  @@index([rating])
+  @@map("combinations")
+}
+
+model Favorite {
+  id          String    @id @default(cuid())
+  name        String?  
+  createdAt   DateTime  @default(now())
+  
+  combinationId String  @map("combination_id")
+  userId        String  @map("user_id")
+  
+  combination   Combination @relation(fields: [combinationId], references: [id], onDelete: Cascade)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([combinationId, userId])
+  @@map("favorites")
+}
