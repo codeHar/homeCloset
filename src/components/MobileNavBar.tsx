@@ -43,7 +43,7 @@ export const MobileNavBar = () => {
   ];
 
   return (
-    <div className="border-t border-border grid grid-cols-5 bg-white dark:bg-black relative">
+    <div className="border-t border-border grid grid-cols-5 bg-background relative">
       {navItems.map((item) => {
         const isActive = pathname === item.href;
 
@@ -69,9 +69,7 @@ export const MobileNavBar = () => {
             key={item.href}
             href={item.href}
             className={`flex flex-col items-center justify-center p-2 transition-colors ${
-              isActive
-                ? "text-primary"
-                : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
+              isActive ? "text-primary" : "text-foreground hover:text-primary"
             }`}
           >
             {item.icon}

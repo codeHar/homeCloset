@@ -1,5 +1,7 @@
-import { HomePage } from "@/views";
+import React from "react";
 
-export default function Home() {
-  return <HomePage />;
-}
+const page = () => {
+  return <div>page</div>;
+};
+
+export default page;

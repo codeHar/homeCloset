@@ -16,7 +16,6 @@ export default function MainLayout({
             </div>
           </div>
 
-          {/* Mobile Bottom Navbar - Only in main layout */}
           <div className="fixed bottom-0 left-0 right-0 md:hidden z-50">
             <MobileNavBar />
           </div>

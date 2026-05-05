@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import Image from "next/image";
+import { api } from "@/lib";
 
 // Form validation schema
 const clothingSchema = z.object({
@@ -14,12 +15,12 @@ const clothingSchema = z.object({
     .min(1, "Item name is required")
     .min(2, "Name must be at least 2 characters"),
   category: z.enum([
-    "top",
-    "bottom",
-    "shoes",
-    "accessory",
-    "dress",
-    "outerwear",
+    "TOP",
+    "BOTTOM",
+    "DRESS",
+    "SHOES",
+    "OUTERWEAR",
+    "ACCESSORY",
   ]),
   tags: z.string().optional(),
   image: z.instanceof(File, { message: "Please upload an image" }),
@@ -28,12 +29,12 @@ const clothingSchema = z.object({
 type ClothingFormData = z.infer<typeof clothingSchema>;
 
 const categories = [
-  { value: "top", label: "👕 Top", color: "bg-blue-100" },
-  { value: "bottom", label: "👖 Bottom", color: "bg-green-100" },
-  { value: "dress", label: "👗 Dress", color: "bg-pink-100" },
-  { value: "shoes", label: "👟 Shoes", color: "bg-yellow-100" },
-  { value: "outerwear", label: "🧥 Outerwear", color: "bg-purple-100" },
-  { value: "accessory", label: "💍 Accessory", color: "bg-orange-100" },
+  { value: "TOP", label: "👕 Top", color: "bg-blue-100" },
+  { value: "BOTTOM", label: "👖 Bottom", color: "bg-green-100" },
+  { value: "DRESS", label: "👗 Dress", color: "bg-pink-100" },
+  { value: "SHOES", label: "👟 Shoes", color: "bg-yellow-100" },
+  { value: "OUTERWEAR", label: "🧥 Outerwear", color: "bg-purple-100" },
+  { value: "ACCESSORY", label: "💍 Accessory", color: "bg-orange-100" },
 ];
 
 export function AddClothingForm() {
@@ -68,10 +69,11 @@ export function AddClothingForm() {
     setError(null);
 
     try {
-      // Upload to Cloudinary
       const imageUrl = await uploadToCloudinary(data.image);
-
-      // Process tags (comma separated to array)
+      const bgRemovedUrl = imageUrl.replace(
+        "/upload/",
+        "/upload/e_background_removal/",
+      );
       const tagsArray = data.tags
         ? data.tags
             .split(",")
@@ -79,19 +81,14 @@ export function AddClothingForm() {
             .filter(Boolean)
         : [];
 
-      // Send to your API
-      const response = await fetch("/api/clothes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: data.name,
-          category: data.category,
-          tags: tagsArray,
-          imageUrl,
-        }),
+      const res = await api.post("/clothes", {
+        name: data.name,
+        category: data.category,
+        tags: tagsArray,
+        imageUrl: bgRemovedUrl,
       });
 
-      if (!response.ok) throw new Error("Failed to save item");
+      if (!res.status) throw new Error("Failed to save item");
 
       // Success - reset form
       reset();
@@ -118,58 +115,61 @@ export function AddClothingForm() {
       {/* Image Upload */}
       <div className="space-y-2">
         <label className="block font-medium">Clothing Image *</label>
-        <div className="flex items-center justify-center w-full">
-          <label className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer bg-gray-5">
-            {previewUrl ? (
-              <div className="relative w-full h-full">
-                <Image
-                  src={previewUrl}
-                  alt="Preview"
-                  fill
-                  className="object-cover rounded-lg"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewUrl(null);
-                    setValue("image", undefined as any);
-                  }}
-                  className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1"
-                >
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                <svg
-                  className="w-8 h-8 mb-4 text-gray-500"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 20 16"
-                >
-                  <path
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M13 13h3a3 3 0 0 0 0-6h-.025A4 4 0 0 0 6 5.5 3 3 0 0 0 3 8H2a2 2 0 0 0 0 4h2m-4 0h4M6 9h4M8 7v4"
-                  />
-                </svg>
-                <p className="mb-2 text-sm text-gray-500">Click to upload</p>
-                <p className="text-xs text-gray-500">
-                  PNG, JPG or WEBP (Max 5MB)
-                </p>
-              </div>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              className="hidden"
+
+        {previewUrl ? (
+          <div className="relative w-full h-64">
+            <Image
+              src={previewUrl}
+              alt="Preview"
+              fill
+              className="object-cover rounded-lg"
             />
-          </label>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPreviewUrl(null);
+                setValue("image", undefined as any);
+              }}
+              className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1"
+            >
+              ✕
+            </button>
+          </div>
+        ) : (
+          <div className="flex gap-2 w-full h-32">
+            <label
+              htmlFor="file-upload"
+              className="flex-1 flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+            >
+              <span className="text-2xl">🖼️</span>
+              <span className="text-sm text-gray-500 mt-1">Choose File</span>
+            </label>
+            <label
+              htmlFor="camera-upload"
+              className="flex-1 flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+            >
+              <span className="text-2xl">📷</span>
+              <span className="text-sm text-gray-500 mt-1">Take Photo</span>
+            </label>
+          </div>
+        )}
+
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleImageChange}
+          className="hidden"
+          id="file-upload"
+        />
+        <input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={handleImageChange}
+          className="hidden"
+          id="camera-upload"
+        />
+
         {errors.image && (
           <p className="text-red-500 text-sm">{errors.image.message}</p>
         )}
